@@ -85,6 +85,10 @@ bridge, and it never passes your host's secrets to any container.
 - Linked operations notes with audit and generated index (`notas/`).
 - Tests + CI without Docker or Telegram: `python3 -m unittest discover -s tests`.
 
+### Status
+
+Active guide and reference code, maintained with tests and CI. Examples are fictitious; no real clients, credentials or private data live in this repository.
+
 ### License
 
 MIT — use it, modify it, run your service with it. Attribution appreciated, not required.
@@ -175,6 +179,10 @@ contenedor.
   rotacion 14 dias) y monitoreo de solo lectura (`operacion/monitoreo.py`).
 - Notas enlazadas de operacion con auditoria e indice generado (`notas/`).
 - Pruebas + CI sin Docker ni Telegram: `python3 -m unittest discover -s tests`.
+
+### Estado
+
+Guía y código de referencia activos, mantenidos con pruebas y CI. Los ejemplos son ficticios; en este repositorio no viven clientes reales, credenciales ni datos privados.
 
 ### Licencia
 
