@@ -17,15 +17,28 @@ DATA = BASE / "data"
 PROXY = os.environ.get("BH_DOCKER_URL", "http://127.0.0.1:2375")
 
 PLAN_LIMITS = {
-    "free":   {"cpus": "0.5", "mem": "256m", "restart": "no"},
-    "basic":  {"cpus": "0.75", "mem": "512m", "restart": "unless-stopped"},
-    "pro":    {"cpus": "1.5", "mem": "1g", "restart": "unless-stopped"},
+    "free":   {"cpus": "0.5", "mem": "256m", "disk_mb": 256, "pids": "50", "restart": "no"},
+    "basic":  {"cpus": "0.75", "mem": "512m", "disk_mb": 512, "pids": "50", "restart": "unless-stopped"},
+    "pro":    {"cpus": "1.5", "mem": "1g", "disk_mb": 1024, "pids": "100", "restart": "unless-stopped"},
 }
+LANGS = ("python", "node")
 
 NAME_RE = re.compile(r"^[a-zA-Z0-9_-]{1,32}$")
 
+def dir_mb(path) -> int:
+    total = 0
+    for f in Path(path).rglob("*"):
+        if f.is_file() and not f.is_symlink():
+            try:
+                total += f.stat().st_size
+            except OSError:
+                pass
+    return total // (1024 * 1024)
+
 def _safe_name(chat_id: int, botname: str) -> str:
-    if not NAME_RE.match(botname):
+    if not isinstance(chat_id, int) or chat_id <= 0:
+        raise ValueError("chat_id invalido.")
+    if not NAME_RE.match(botname or ""):
         raise ValueError("Nombre de bot invalido: usa letras, numeros, - y _ (max 32).")
     return f"bh-{chat_id}-{botname}"
 
@@ -35,10 +48,17 @@ def _run(cmd: list, timeout: int = 120):
     return p.returncode, (p.stdout + p.stderr)
 
 def deploy(chat_id: int, botname: str, lang: str, plan: str, token: str) -> dict:
+    if lang not in LANGS:
+        raise ValueError("lenguaje invalido: python|node")
+    if plan not in PLAN_LIMITS:
+        raise ValueError("plan invalido: free|basic|pro")
     cname = _safe_name(chat_id, botname)
     vdir = VOLUMES / str(chat_id) / botname
     vdir.mkdir(parents=True, exist_ok=True)
-    limits = PLAN_LIMITS.get(plan, PLAN_LIMITS["free"])
+    limits = PLAN_LIMITS[plan]
+    usado = dir_mb(vdir)
+    if usado > limits["disk_mb"]:
+        raise ValueError(f"cuota de disco superada: {usado}MB > {limits['disk_mb']}MB del plan {plan}")
     img = "python:3.12-slim" if lang == "python" else "node:20-slim"
     cmd_entry = ["python", "/app/main.py"] if lang == "python" else ["node", "/app/main.js"]
     image = img
@@ -64,7 +84,10 @@ def deploy(chat_id: int, botname: str, lang: str, plan: str, token: str) -> dict
         "--user", "1000:1000",
         "--cpus", limits["cpus"],
         "--memory", limits["mem"],
-        "--pids-limit", "50",
+        "--pids-limit", limits["pids"],
+        "--cap-drop", "ALL",
+        "--security-opt", "no-new-privileges:true",
+        "--log-opt", "max-size=10m", "--log-opt", "max-file=3",
         "--read-only",
         "--tmpfs", "/tmp:size=32m,noexec,nosuid",
         "--volume", f"{vdir}:/app:rw",
