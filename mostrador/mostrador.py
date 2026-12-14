@@ -4,6 +4,7 @@ Autor: Lucas Mateo Tabares Franco (guia bot-host-casa). MIT.
 """
 import os, re, sqlite3, logging
 from pathlib import Path
+import secrets
 import telebot
 from cryptography.fernet import Fernet
 from runner import runner
@@ -29,7 +30,7 @@ def init_db():
         con.executescript("""
         CREATE TABLE IF NOT EXISTS clientes (
             chat_id INTEGER PRIMARY KEY, nombre TEXT, plan TEXT DEFAULT 'free',
-            plan_vence TEXT, creado TEXT DEFAULT (datetime('now')));
+            plan_vence TEXT, web_salt TEXT, web_hash TEXT, creado TEXT DEFAULT (datetime('now')));
         CREATE TABLE IF NOT EXISTS bots (
             id INTEGER PRIMARY KEY AUTOINCREMENT, chat_id INTEGER, nombre TEXT,
             lenguaje TEXT, token_cif TEXT, contenedor TEXT,
@@ -129,6 +130,7 @@ def cmd_control(m):
         log.error("control: %s", e)
 
 ALTAS = {}
+ALTAS_W = {}
 
 @bot.message_handler(commands=["subir"])
 def cmd_subir(m):
@@ -199,6 +201,30 @@ def alta_token(m):
 def cmd_cancelar(m):
     ALTAS.pop(m.from_user.id, None)
     te_reply(m, "Cancelado.")
+
+
+@bot.message_handler(commands=["webclave"])
+def cmd_webclave(m):
+    ALTAS_W[m.from_user.id] = {"paso": "clave"}
+    te_reply(m, "Escribi tu clave web para el panel (min 8 caracteres). Se guarda hasheada; borra el mensaje despues.")
+
+@bot.message_handler(func=lambda m: m.from_user.id in ALTAS_W and ALTAS_W[m.from_user.id]["paso"] == "clave", content_types=["text"])
+def alta_webclave(m):
+    clave = m.text.strip()
+    if len(clave) < 8:
+        return te_reply(m, "Minimo 8 caracteres. Intenta de nuevo:")
+    try:
+        bot.delete_message(m.from_user.id, m.message_id)
+    except Exception:
+        pass
+    salt = secrets.token_bytes(16)
+    import hashlib as _h
+    h = _h.pbkdf2_hmac("sha256", clave.encode(), salt, 200_000).hex()
+    with db() as con:
+        con.execute("UPDATE clientes SET web_salt=?, web_hash=? WHERE chat_id=?",
+                    (salt.hex(), h, m.from_user.id))
+    del ALTAS_W[m.from_user.id]
+    te_reply(m, "Clave web establecida. Ingresa al panel con tu chat_id y esa clave.")
 
 @bot.message_handler(commands=["admin"])
 def cmd_admin(m):

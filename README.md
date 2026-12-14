@@ -57,6 +57,7 @@ bridge, and it never passes your host's secrets to any container.
 9. [Egress allowlist with nftables](docs/egress-allowlist.md)
 10. [Threat model](docs/amenazas-y-practicas.md)
 11. [Applied improvements & changelog](docs/mejoras-aplicadas.md)
+12. [Web panel for clients and owner](panel/README.md)
 
 ### Safety rules (non-negotiable)
 
@@ -71,6 +72,8 @@ bridge, and it never passes your host's secrets to any container.
 - Backups daily; restore tested monthly. A backup you never restored is not a backup.
 - Egress allowlist: client containers reach only api.telegram.org (nftables).
 - v2 watchdog: anti-flapping state, JSONL log, Telegram alert webhook, dry-run mode.
+- Web panel: manage your bots from the browser (login by chat_id + web password,
+  CSRF, rate limiting, PBKDF2 passwords). Optional: front it with TLS reverse proxy.
 
 ### License
 
@@ -133,6 +136,7 @@ contenedor.
 9. [Lista blanca de salida con nftables](docs/egress-allowlist.md)
 10. [Modelo de amenazas](docs/amenazas-y-practicas.md)
 11. [Mejoras aplicadas y changelog](docs/mejoras-aplicadas.md)
+12. [Panel web para clientes y dueño](panel/README.md)
 
 ### Reglas de seguridad (negociables no)
 
@@ -149,6 +153,8 @@ contenedor.
   no es un backup.
 - Lista blanca de salida: los contenedores de clientes solo alcanzan api.telegram.org (nftables).
 - Watchdog v2: estado antiflapping, log JSONL, aviso por webhook, modo dry-run.
+- Panel web: gestiona tus bots desde el navegador (login por chat_id + clave web,
+  CSRF, rate limiting, contraseñas PBKDF2). Opcional: ponelo detrás de TLS.
 
 ### Licencia
 
