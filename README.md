@@ -58,6 +58,8 @@ bridge, and it never passes your host's secrets to any container.
 10. [Threat model](docs/amenazas-y-practicas.md)
 11. [Applied improvements & changelog](docs/mejoras-aplicadas.md)
 12. [Web panel for clients and owner](panel/README.md)
+13. [Linked operations notes](notas/README.md)
+14. [Runnable examples: compose + sample clients](ejemplos/docker-compose.yml)
 
 ### Safety rules (non-negotiable)
 
@@ -74,6 +76,14 @@ bridge, and it never passes your host's secrets to any container.
 - v2 watchdog: anti-flapping state, JSONL log, Telegram alert webhook, dry-run mode.
 - Web panel: manage your bots from the browser (login by chat_id + web password,
   CSRF, rate limiting, PBKDF2 passwords). Optional: front it with TLS reverse proxy.
+- Allowlist: set `BH_ALLOWLIST_IDS` / `BH_ALLOWLIST_FILE` to admit only listed
+  client chat_ids (managed agents for clients); the owner always passes.
+- Disk quota per plan, checked before deploy; cap-drop ALL, no-new-privileges
+  and log rotation on every client container.
+- Daily backup with SHA-256 manifest (`operacion/respaldo-diario.sh`, 14-day
+  rotation) and read-only monitoring (`operacion/monitoreo.py`).
+- Linked operations notes with audit and generated index (`notas/`).
+- Tests + CI without Docker or Telegram: `python3 -m unittest discover -s tests`.
 
 ### License
 
@@ -137,6 +147,8 @@ contenedor.
 10. [Modelo de amenazas](docs/amenazas-y-practicas.md)
 11. [Mejoras aplicadas y changelog](docs/mejoras-aplicadas.md)
 12. [Panel web para clientes y dueño](panel/README.md)
+13. [Notas enlazadas de operacion](notas/README.md)
+14. [Ejemplos ejecutables: compose + clientes de muestra](ejemplos/docker-compose.yml)
 
 ### Reglas de seguridad (negociables no)
 
@@ -155,7 +167,26 @@ contenedor.
 - Watchdog v2: estado antiflapping, log JSONL, aviso por webhook, modo dry-run.
 - Panel web: gestiona tus bots desde el navegador (login por chat_id + clave web,
   CSRF, rate limiting, contraseñas PBKDF2). Opcional: ponelo detrás de TLS.
+- Allowlist: `BH_ALLOWLIST_IDS` / `BH_ALLOWLIST_FILE` admite solo chat_id de
+  clientes dados de alta (agentes gestionados para clientes); el dueno siempre pasa.
+- Cuota de disco por plan verificada antes de desplegar; cap-drop ALL,
+  no-new-privileges y rotacion de logs en cada contenedor de cliente.
+- Respaldo diario con manifiesto SHA-256 (`operacion/respaldo-diario.sh`,
+  rotacion 14 dias) y monitoreo de solo lectura (`operacion/monitoreo.py`).
+- Notas enlazadas de operacion con auditoria e indice generado (`notas/`).
+- Pruebas + CI sin Docker ni Telegram: `python3 -m unittest discover -s tests`.
 
 ### Licencia
 
 MIT — usala, modificala, corré tu servicio con ella. Atribución apreciada, no requerida.
+
+---
+
+## Estado y privacidad / Status and privacy
+
+Guia y codigo de referencia en uso para agentes gestionados para clientes.
+Sin credenciales, sin datos privados y sin clientes reales en este repo:
+los ejemplos son ficticios y los secretos viven fuera, en el servidor.
+Reference guide and code for managed agents for clients. No credentials, no
+private data, no real clients in this repo: examples are fictitious and
+secrets live outside it, on the server. Autor / Author: Lucas Mateo Tabares Franco.
