@@ -13,3 +13,7 @@ python3 notas/notas.py plantilla cliente cliente-001
 Reglas: cero tokens, cero datos privados de clientes en notas versionadas;
 ids internos y ejemplos ficticios. Las notas reales de clientes viven fuera
 del repo publico, en el servidor, con la misma herramienta.
+
+## Crédito de origen
+
+Gracias a **zk-org** y a los contribuidores de [zk](https://github.com/zk-org/zk), proyecto bajo licencia GPL-3.0, del que se cosecharon solo ideas de notas enlazadas. No se copió código GPL; la implementación aquí es propia bajo MIT.
