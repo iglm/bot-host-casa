@@ -31,6 +31,8 @@ import sqlite3
 import hashlib
 import secrets
 import time
+import html
+import hmac
 from functools import wraps
 from pathlib import Path
 
@@ -50,6 +52,7 @@ PANEL_PORT = int(os.environ.get("BH_PORT", "8090"))
 app = Flask(__name__)
 app.secret_key = PANEL_SECRET
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
+                  SESSION_COOKIE_SECURE=os.environ.get("BH_PANEL_TLS", "0") == "1",
                   SESSION_COOKIE_NAME="bh_session")
 
 # ---------- rate limiting (roadmap v3) ----------
@@ -169,13 +172,13 @@ def login():
             flash("Tu chat_id es numérico (lo ves en el bot con /start o con @userinfobot).")
             return redirect(url_for("login"))
         chat_id = int(chat_id)
-        admin_ok = (chat_id == OWNER_ID and PANEL_PASS and password == PANEL_PASS)
+        admin_ok = bool(chat_id == OWNER_ID and PANEL_PASS and hmac.compare_digest(password, PANEL_PASS))
         with db() as con:
             r = con.execute("SELECT web_salt, web_hash FROM clientes WHERE chat_id=?",
                             (chat_id,)).fetchone()
         client_ok = False
         if r and r["web_salt"] and r["web_hash"]:
-            client_ok = hash_pass(bytes.fromhex(r["web_salt"]), password) == r["web_hash"]
+            client_ok = hmac.compare_digest(hash_pass(bytes.fromhex(r["web_salt"]), password), r["web_hash"])
         if admin_ok or client_ok:
             session["chat_id"] = chat_id
             session["_csrf"] = secrets.token_hex(16)
@@ -209,29 +212,33 @@ def dashboard():
     u = current_user()
     if u["admin"]:
         with db() as con:
-            bots = con.execute("""SELECT b.*, c.chat_id FROM bots b JOIN clientes c
+            bots = con.execute("""SELECT b.*, c.chat_id, c.plan FROM bots b JOIN clientes c
                                   ON b.chat_id=c.chat_id ORDER BY b.creado DESC""").fetchall()
     else:
         with db() as con:
-            bots = con.execute("SELECT *, chat_id FROM bots WHERE chat_id=? ORDER BY creado DESC",
+            bots = con.execute("SELECT bots.*, clientes.plan FROM bots JOIN clientes ON clientes.chat_id=bots.chat_id WHERE bots.chat_id=? ORDER BY bots.creado DESC",
                                (u["chat_id"],)).fetchall()
     rows = ""
     for b in bots:
         estado = runner.status(b["chat_id"], b["nombre"]) if b["estado"] == "corriendo" else b["estado"]
         acc = ""
+        def form(accion, texto, clase):
+            return (f"<form method='post' action='/accion/{b['chat_id']}/{b['nombre']}/{accion}' "
+                    f"style='display:inline'><input type='hidden' name='_csrf' "
+                    f"value='{csrf_token()}'><button class='btn {clase}'>{texto}</button></form> ")
         if b["estado"] == "corriendo":
-            acc += f"<a class='btn warn' href='/accion/{b['chat_id']}/{b['nombre']}/stop'>Parar</a> "
+            acc += form("stop", "Parar", "warn")
             acc += f"<a class='btn' href='/logs/{b['chat_id']}/{b['nombre']}'>Logs</a>"
         else:
-            acc += f"<a class='btn ok' href='/accion/{b['chat_id']}/{b['nombre']}/start'>Iniciar</a>"
+            acc += form("start", "Iniciar", "ok")
         if u["admin"]:
-            acc += f" <a class='btn warn' href='/accion/{b['chat_id']}/{b['nombre']}/delete'>Eliminar</a>"
-        rows += (f"<tr><td>{b['nombre']}</td><td>{b['chat_id']}</td>"
-                 f"<td>{b['lenguaje']}</td><td>{estado}</td><td>{b['plan']}</td>"
-                 f"<td>{acc}</td></tr>")
+            acc += form("delete", "Eliminar", "warn")
+        rows += (f"<tr><td>{html.escape(str(b['nombre']))}</td><td>{b['chat_id']}</td>"
+                 f"<td>{html.escape(str(b['lenguaje']))}</td><td>{html.escape(str(estado))}</td>"
+                 f"<td>{html.escape(str(b['plan']))}</td><td>{acc}</td></tr>")
     body = f"""
     <div class="card">
-      <p>Hola <b>{u['nombre'] or u['chat_id']}</b> (plan {u['plan']})
+      <p>Hola <b>{html.escape(str(u['nombre'] or u['chat_id']))}</b> (plan {html.escape(str(u['plan']))})
          · <a class="btn" href="/logout">Salir</a></p>
       <table><tr><th>Bot</th><th>Chat ID</th><th>Lenguaje</th><th>Estado real</th>
       <th>Plan</th><th>Acciones</th></tr>{rows or '<tr><td colspan="6">Sin bots</td></tr>'}</table>
@@ -241,10 +248,11 @@ def dashboard():
     """
     return page(body)
 
-@app.route("/accion/<int:chat_id>/<nombre>/<accion>")
+@app.route("/accion/<int:chat_id>/<nombre>/<accion>", methods=["POST"])
 @login_required
 @limit_actions()
 def accion(chat_id, nombre, accion):
+    check_csrf()
     u = current_user()
     if not u["admin"] and u["chat_id"] != chat_id:
         abort(403)
@@ -292,8 +300,8 @@ def logs(chat_id, nombre):
         abort(400)
     out = runner.logs(chat_id, nombre, tail=60)
     out = re.sub(r"(TELEGRAM_BOT_TOKEN[=:]\s*)\S+", r"\1[REDACTED]", out)
-    body = f"""<div class="card"><h2>Logs {nombre}</h2>
-    <pre style="white-space:pre-wrap">{out[-6000:] or '(sin logs)'}</pre>
+    body = f"""<div class="card"><h2>Logs {html.escape(nombre)}</h2>
+    <pre style="white-space:pre-wrap">{html.escape(out[-6000:]) or '(sin logs)'}</pre>
     <a class="btn" href="/dashboard">Volver</a></div>"""
     return page(body)
 
