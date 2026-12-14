@@ -125,7 +125,7 @@ def cmd_logs(m):
         out = out[-3000:] if len(out) > 3000 else out
         # redacción defensiva: nunca mostrar tokens
         out = re.sub(r"(TELEGRAM_BOT_TOKEN[=:]\s*)\S+", r"\1[REDACTED]", out)
-        te_reply(m, f"📜 Últimas líneas:\n```\n{out or '(sin logs)'}\n```")
+        te_reply(m, "📜 Últimas líneas:\n```\n" + (out or "(sin logs)") + "\n```")
     except ValueError as e:
         te_reply(m, f"⚠️ {e}")
     except Exception:
