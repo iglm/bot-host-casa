@@ -8,6 +8,11 @@ import secrets
 import telebot
 from cryptography.fernet import Fernet
 from runner import runner
+try:
+    from mostrador.seguridad import autorizado, extraccion_segura, load_allowlist
+except ImportError:  # ejecutado dentro de mostrador/
+    from seguridad import autorizado, extraccion_segura, load_allowlist
+ALLOWLIST = load_allowlist()
 
 MOSTRADOR_TOKEN = os.environ["MOSTRADOR_TOKEN"]
 FERNET_KEY = os.environ["BH_FERNET_KEY"]
@@ -47,6 +52,11 @@ def log_event(chat_id, tipo, detalle):
                     (chat_id, tipo, detalle))
 
 def es_owner(m): return OWNER_ID and m.from_user.id == OWNER_ID
+def pasa_allowlist(m):
+    if autorizado(m.from_user.id, ALLOWLIST, OWNER_ID):
+        return True
+    te_reply(m, "Este servicio es solo para clientes dados de alta. Contacta al dueno.")
+    return False
 def plan_de(chat_id):
     with db() as con:
         r = con.execute("SELECT plan FROM clientes WHERE chat_id=?", (chat_id,)).fetchone()
@@ -60,6 +70,7 @@ def te_reply(m, txt):
 
 @bot.message_handler(commands=["start"])
 def cmd_start(m):
+    if not pasa_allowlist(m): return
     with db() as con:
         con.execute("INSERT OR IGNORE INTO clientes(chat_id,nombre) VALUES(?,?)",
                     (m.from_user.id, m.from_user.first_name or ""))
@@ -67,6 +78,7 @@ def cmd_start(m):
 
 @bot.message_handler(commands=["misbots"])
 def cmd_misbots(m):
+    if not pasa_allowlist(m): return
     with db() as con:
         rows = con.execute("SELECT nombre,estado FROM bots WHERE chat_id=?",
                            (m.from_user.id,)).fetchall()
@@ -76,11 +88,13 @@ def cmd_misbots(m):
 
 @bot.message_handler(commands=["plan"])
 def cmd_plan(m):
+    if not pasa_allowlist(m): return
     p = plan_de(m.from_user.id)
     te_reply(m, f"Plan: *{p}* - bots permitidos: {MAX_BOTS[p]}")
 
 @bot.message_handler(commands=["logs"])
 def cmd_logs(m):
+    if not pasa_allowlist(m): return
     parts = (m.text or "").split()
     if len(parts) != 2:
         return te_reply(m, "Uso: /logs <nombre>")
@@ -96,6 +110,7 @@ def cmd_logs(m):
 
 @bot.message_handler(commands=["iniciar", "parar"])
 def cmd_control(m):
+    if not pasa_allowlist(m): return
     cmd, _, nombre = m.text.partition(" ")
     nombre = nombre.strip()
     if not NOMBRE_RE.match(nombre):
@@ -134,6 +149,7 @@ ALTAS_W = {}
 
 @bot.message_handler(commands=["subir"])
 def cmd_subir(m):
+    if not pasa_allowlist(m): return
     ALTAS[m.from_user.id] = {"paso": "nombre"}
     te_reply(m, "1/3: Escribi el nombre de tu bot (letras, numeros, - _):")
 
@@ -154,17 +170,24 @@ def alta_archivo(m):
     nombre = doc.file_name or ""
     if not nombre.endswith((".py", ".js", ".zip")):
         return te_reply(m, "Formato no soportado: .py .js .zip")
-    st["lenguaje"] = "python"
+    if (doc.file_size or 0) > 20 * 1024 * 1024:
+        return te_reply(m, "Archivo demasiado grande (max 20 MiB).")
+    st["lenguaje"] = "node" if nombre.endswith(".js") else "python"
     fi = bot.get_file(doc.file_id)
     vdir = runner.VOLUMES / str(m.from_user.id) / st["nombre"]
     vdir.mkdir(parents=True, exist_ok=True)
-    dest = vdir / ("main.py" if nombre.endswith(".py") else nombre)
+    dest = vdir / ("main.py" if nombre.endswith(".py") else
+                   "main.js" if nombre.endswith(".js") else "subida.zip")
     bot.download_file(fi.file_path, str(dest))
     if nombre.endswith(".zip"):
-        import zipfile
-        with zipfile.ZipFile(dest) as z:
-            z.extractall(vdir)
-        dest.unlink()
+        try:
+            extraccion_segura(dest, vdir)
+        except ValueError as e:
+            dest.unlink(missing_ok=True)
+            return te_reply(m, f"ZIP rechazado: {e}")
+        dest.unlink(missing_ok=True)
+        if (vdir / "main.js").exists() and not (vdir / "main.py").exists():
+            st["lenguaje"] = "node"
     st["paso"] = "token"
     te_reply(m, "3/3: Envia el token de tu bot (de @BotFather). Se cifra; borra el mensaje despues.")
 
@@ -205,6 +228,7 @@ def cmd_cancelar(m):
 
 @bot.message_handler(commands=["webclave"])
 def cmd_webclave(m):
+    if not pasa_allowlist(m): return
     ALTAS_W[m.from_user.id] = {"paso": "clave"}
     te_reply(m, "Escribi tu clave web para el panel (min 8 caracteres). Se guarda hasheada; borra el mensaje despues.")
 
