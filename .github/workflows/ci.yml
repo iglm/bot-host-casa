@@ -1,0 +1,22 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compilar todo el codigo Python
+        run: python3 -m compileall -q runner mostrador panel operacion notas ejemplos tests
+      - name: Pruebas unitarias (sin Docker ni Telegram)
+        run: python3 -m unittest discover -s tests -v
+      - name: Sintaxis de scripts de operacion
+        run: bash -n operacion/respaldo-diario.sh
+      - name: Auditar notas de ejemplo
+        run: python3 notas/notas.py audit notas/ejemplos
