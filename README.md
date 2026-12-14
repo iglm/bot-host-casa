@@ -1,79 +1,145 @@
-# BotHost Casa — Hosting de bots en servidor propio
+# BotHost Casa — Self-hosted Telegram Bot Hosting Guide
+# BotHost Casa — Guía para montar tu propio hosting de bots de Telegram
 
-**Autor:** Lucas Mateo Tabares Franco · **Fecha:** 2026-12-14 · **Estado:** PLAN aprobado por Lucas («ME INTERESA Y MUCHO CREA UN REPO EN GITHUB SOBRE ESO»)
+[English](#english) · [Español](#español)
 
-## Qué es este proyecto
+---
 
-Plataforma de **alquiler de espacio para bots de Telegram** en el servidor propio de la casa: los clientes suben su código (Python o JavaScript), el servidor lo ejecuta aislado en su propio contenedor Docker, y cada cliente controla su bot desde un bot-mostrador de Telegram. El dueño cobra por suscripción con planes de límites.
+<a id="english"></a>
+## English
 
-Una idea nueva y propia de Lucas Mateo Tabares Franco: un mini-PaaS de bolsillo (como un Railway/Heroku personal) construido con el método de seguridad de la casa.
+**Run your own "bot hosting" service on your VPS: your users upload their Telegram
+bots (Python or JavaScript), your server runs each one inside its own isolated Docker
+container, and every user controls their bots from your Telegram front-desk bot.**
 
-## Principio de diseño
+This guide teaches you to build it **safely**. Most Telegram bot-hosting bots you will
+find run user code directly on the host with the owner's permissions — one malicious
+upload and your server, your SSH keys and your data are gone. The whole point of this
+guide is the isolation layer: user code never touches your host.
 
-Hosting de código ajeno es un negocio de confianza. La confianza se construye con aislamiento real, no con escaneos cosméticos: cada bot de cliente corre en su propio contenedor Docker sin capacidad de tocar el host, la red de la casa, ni los datos de otros clientes. La barrera es arquitectónica, no una lista de palabras prohibidas.
+### What you need
 
-## Arquitectura (por tandas)
+- A Linux VPS (Debian/Ubuntu) with at least 2 GB RAM free (bots are small; the limit
+  is how many you want to host).
+- Docker + Docker Compose installed.
+- A Telegram account to create **two** bots with @BotFather: the **front-desk bot**
+  (the one users talk to) and one test bot to validate your setup.
+- Basic terminal knowledge.
 
-### Tanda 1 — Aislamiento (la base, sin esto no hay nada)
-- Plantilla de contenedor por cliente: Python 3.12-slim o Node 20-slim, usuario no-root.
-- Límites hard: `--cpus=0.5 --memory=256m --pids-limit=50` por bot (configurables por plan).
-- Red: bridge interna por cliente, sin acceso al host ni a la red de la casa. Solo salida a internet (para que los bots de los clientes hablen con la API de Telegram).
-- Volumen propio por cliente para sus datos; nada compartido.
-- El código del cliente jamás se monta en rutas del host fuera de su volumen.
+### Quick architecture
 
-### Tanda 2 — Mostrador (bot de Telegram del dueño)
-- Comandos: `/start`, `/misbots`, `/subir` (documento .py/.js/.zip), `/iniciar`, `/parar`, `/logs`, `/plan`, `/soporte`.
-- Registro y login ligado al chat id del cliente; panel de admin del dueño aparte.
-- Estado en SQLite (misma filosofía que la casa): clientes, bots, plan, estado del contenedor.
-- Los logs del bot del cliente se leen del contenedor (docker logs), nunca se montan en el chat completo: cola con las últimas N líneas.
+```
+Telegram user ──▶ Front-desk bot (your VPS)
+                     │  reads/writes state (SQLite)
+                     │  talks to Docker daemon (unix socket, scoped)
+                     ▼
+        ┌─────────────────────────────┐
+        │  per-user container         │  no host network, read-only root,
+        │  python:3.12-slim / node:20 │  cpu/mem/pids limits, own volume
+        │  runs the user's bot code   │  speaks only with api.telegram.org
+        └─────────────────────────────┘
+```
 
-### Tanda 3 — Facturación y planes
-- Planes sugeridos (decisión final de Lucas): **Gratis** 1 bot / 256 MB RAM / sin auto-restart · **Básico** 2 bots / 512 MB / auto-restart · **Pro** 5 bots / 1 GB / prioridad.
-- Cobro: transferencia/Nequi/PayPal manual al inicio (sin pasarela automática hasta que Lucas decida); suscripción registrada en SQLite con fecha de vencimiento y aviso automático 3 días antes.
-- Si el plan vence: los bots se pausan (no se borra código) y el cliente recibe aviso.
+Each user's bot runs in its own container: non-root user, read-only filesystem,
+CPU/memory/process limits, its own network and volume. The front-desk bot is the only
+bridge, and it never passes your host's secrets to any container.
 
-### Tanda 4 — Operación y límites del dueño
-- Comandos de admin: listar clientes y contenedores, recursos usados, matar contenedor, anunciar mantenimiento.
-- Watchdog: si el host queda sin memoria libre > umbral, pausa el bot más grande y avisa (protección del stack de la casa que convive en el mismo servidor).
-- **Regla de convivencia dura**: el stack de la casa (GemBridge, n8n, cerebro, llaves SSH) vive en el mismo host. Los contenedores de clientes NUNCA ven esa red ni esos volúmenes; el host reserva memoria mínima para el stack antes que para clientes.
+### The guide (step by step)
 
-## Seguridad — compuertas duras de la casa
+1. [Security model — why each barrier exists](docs/security-model.md)
+2. [Prepare the server — Docker, networks, users](docs/01-preparar-servidor.md)
+3. [Container templates for user bots](docker/README.md)
+4. [The runner — create/start/stop/delete user bot containers](runner/README.md)
+5. [The front-desk bot — full code](mostrador/README.md)
+6. [Plans, limits and billing (optional)](docs/planes.md)
+7. [Watchdog, backups and maintenance](docs/operacion.md)
+8. [Acceptance tests — verify YOUR install is safe](docs/pruebas-aceptacion.md)
 
-1. El código de clientes NUNCA corre con permisos del host ni del dueño. Solo usuario no-root en contenedor.
-2. Sin acceso a secretos de la casa: las llaves SSH, tokens y el cerebro están fuera del alcance por diseño de red y volúmenes.
-3. Secretos de los clientes (tokens de sus bots): se pasan al contenedor por variable de entorno del contenedor, se guardan cifrados en SQLite (clave del dueño por flujo seguro, nunca en el repo).
-4. Cuota de red: los bots de clientes solo hablan con api.telegram.org y dominios que el dueño autorice por plan (lista blanca opcional).
-5. Actualizaciones de imágenes base mensuales; escaneo de la imagen con trivy antes de cada release.
-6. Backups diarios de los volúmenes de clientes y de la DB del mostrador, fuera del mismo disco si hay volumen adicional.
-7. Implementación 100% propia de la casa: sin código de terceros, sin plantillas ajenas.
+### Safety rules (non-negotiable)
 
-## Plan de trabajo (tandas revisables, verificador distinto del productor)
+- User code runs as non-root inside its container. Never as your user.
+- User containers have no access to your host filesystem, SSH keys, Docker socket
+  (beyond the scoped front-desk), or other users' data.
+- Resource limits per container (cpus/memory/pids). One greedy bot must not take the
+  server down.
+- The front-desk bot talks to Docker through a **scoped** socket proxy, not the raw
+  Docker socket.
+- Secrets (user bot tokens) are encrypted at rest and injected as container env vars.
+- Backups daily; restore tested monthly. A backup you never restored is not a backup.
 
-| Tanda | Entregable | Criterio de aceptación mecánico |
-|---|---|---|
-| T1 | Plantilla contenedor + runner de bots + límites | Bot de prueba del dueño corre aislado; `--memory` respetado; sin acceso a red interna del host (prueba en negativo) |
-| T2 | Bot mostrador con los 7 comandos + SQLite | Ciclo completo: subir → iniciar → /logs → parar → listar; logs legibles; estado persistente tras reinicio |
-| T3 | Planes, vencimientos y avisos | Cliente fake con plan vencido se pausa solo; aviso 3 días antes registrado |
-| T4 | Watchdog + admin + backups | Matanza automática en memoria crítica probada; backup restaurado con éxito en prueba |
+### License
 
-Cada tanda: producción de un agente, verificación de otro, pruebas en el servidor con cargas falsas antes de abrir a nadie.
+MIT — use it, modify it, run your service with it. Attribution appreciated, not required.
 
-## Decisiones que solo toma Lucas (puerta roja)
+---
 
-- Precios y cobro real (aparece en este repo como propuesta, no se cobra nada sin palabra).
-- Cuántos clientes máximo en el servidor actual (propuesta inicial: 20 bots en contenedores de 256-512 MB; el host tiene margen medido el 2026-12-14).
-- Cuándo abrir a clientes reales (después de las 4 tandas + 1 semana de operación con bots de prueba del dueño).
-- Dominio/URL pública si se quiere página de venta (hoy no hay nada público).
-- Pasarela de pago automática (hoy todo manual).
+<a id="español"></a>
+## Español
 
-## Estado
+**Montá tu propio servicio de "hosting de bots" en tu VPS: tus usuarios suben sus bots
+de Telegram (Python o JavaScript), tu servidor corre cada uno dentro de su propio
+contenedor Docker aislado, y cada usuario controla sus bots desde tu bot-mostrador de
+Telegram.**
 
-- [x] 2026-12-14 — Plan completo y aprobación de Lucas de crear el repo.
-- [ ] T1 aislamiento (pendiente de palabra «arranca» de Lucas)
-- [ ] T2 mostrador
-- [ ] T3 facturación
-- [ ] T4 operación
+Esta guía te enseña a construirlo **de forma segura**. La mayoría de los bots de
+hosting de Telegram que vas a encontrar ejecutan el código de los usuarios directamente
+en el host con los permisos del dueño — una sola subida maliciosa y se van tu servidor,
+tus llaves SSH y tus datos. El punto entero de esta guía es la capa de aislamiento:
+el código del usuario nunca toca tu host.
 
-## Licencia
+### Qué necesitás
 
-Propietario: Lucas Mateo Tabares Franco. Uso interno de la casa; no se publica como open source sin su palabra.
+- Un VPS Linux (Debian/Ubuntu) con al menos 2 GB de RAM libre (los bots son chicos;
+  el límite es cuántos quieras alojar).
+- Docker + Docker Compose instalados.
+- Una cuenta de Telegram para crear **dos** bots con @BotFather: el **bot-mostrador**
+  (el que la gente usa) y un bot de prueba para validar tu instalación.
+- Conocimientos básicos de terminal.
+
+### Arquitectura rápida
+
+```
+Usuario de Telegram ──▶ Bot-mostrador (tu VPS)
+                          │  lee/escribe estado (SQLite)
+                          │  habla con el daemon de Docker (socket unix acotado)
+                          ▼
+        ┌─────────────────────────────┐
+        │  contenedor por usuario     │  sin red del host, raíz read-only,
+        │  python:3.12-slim / node:20 │  límites cpu/mem/pids, volumen propio
+        │  corre el bot del usuario   │  habla solo con api.telegram.org
+        └─────────────────────────────┘
+```
+
+El bot de cada usuario corre en su propio contenedor: usuario no-root, sistema de
+archivos read-only, límites de CPU/memoria/procesos, su propia red y volumen. El
+bot-mostrador es el único puente, y nunca pasa los secretos de tu host a ningún
+contenedor.
+
+### La guía (paso a paso)
+
+1. [Modelo de seguridad — por qué existe cada barrera](docs/security-model.md)
+2. [Preparar el servidor — Docker, redes, usuarios](docs/01-preparar-servidor.md)
+3. [Plantillas de contenedor para bots de usuarios](docker/README.md)
+4. [El runner — crear/arrancar/parar/borrar contenedores de usuarios](runner/README.md)
+5. [El bot-mostrador — código completo](mostrador/README.md)
+6. [Planes, límites y cobros (opcional)](docs/planes.md)
+7. [Watchdog, backups y mantenimiento](docs/operacion.md)
+8. [Pruebas de aceptación — verificá que TU instalación es segura](docs/pruebas-aceptacion.md)
+
+### Reglas de seguridad (negociables no)
+
+- El código de usuarios corre como no-root dentro de su contenedor. Nunca como tu usuario.
+- Los contenedores de usuarios no tienen acceso al filesystem del host, llaves SSH,
+  socket de Docker (más allá del proxy acotado del mostrador), ni datos de otros usuarios.
+- Límites de recursos por contenedor (cpus/memory/pids). Un bot hambriento no tumba el
+  servidor.
+- El bot-mostrador habla con Docker a través de un **proxy de socket acotado**, no del
+  socket crudo de Docker.
+- Los secretos (tokens de bots de usuarios) se cifran en reposo y se inyectan como
+  variables de entorno del contenedor.
+- Backups diarios; restauración probada mensualmente. Un backup que nunca restauraste
+  no es un backup.
+
+### Licencia
+
+MIT — usala, modificala, corré tu servicio con ella. Atribución apreciada, no requerida.
