@@ -54,6 +54,9 @@ bridge, and it never passes your host's secrets to any container.
 6. [Plans, limits and billing (optional)](docs/planes.md)
 7. [Watchdog, backups and maintenance](docs/operacion.md)
 8. [Acceptance tests — verify YOUR install is safe](docs/pruebas-aceptacion.md)
+9. [Egress allowlist with nftables](docs/egress-allowlist.md)
+10. [Threat model](docs/amenazas-y-practicas.md)
+11. [Applied improvements & changelog](docs/mejoras-aplicadas.md)
 
 ### Safety rules (non-negotiable)
 
@@ -66,6 +69,8 @@ bridge, and it never passes your host's secrets to any container.
   Docker socket.
 - Secrets (user bot tokens) are encrypted at rest and injected as container env vars.
 - Backups daily; restore tested monthly. A backup you never restored is not a backup.
+- Egress allowlist: client containers reach only api.telegram.org (nftables).
+- v2 watchdog: anti-flapping state, JSONL log, Telegram alert webhook, dry-run mode.
 
 ### License
 
@@ -125,6 +130,9 @@ contenedor.
 6. [Planes, límites y cobros (opcional)](docs/planes.md)
 7. [Watchdog, backups y mantenimiento](docs/operacion.md)
 8. [Pruebas de aceptación — verificá que TU instalación es segura](docs/pruebas-aceptacion.md)
+9. [Lista blanca de salida con nftables](docs/egress-allowlist.md)
+10. [Modelo de amenazas](docs/amenazas-y-practicas.md)
+11. [Mejoras aplicadas y changelog](docs/mejoras-aplicadas.md)
 
 ### Reglas de seguridad (negociables no)
 
@@ -139,6 +147,8 @@ contenedor.
   variables de entorno del contenedor.
 - Backups diarios; restauración probada mensualmente. Un backup que nunca restauraste
   no es un backup.
+- Lista blanca de salida: los contenedores de clientes solo alcanzan api.telegram.org (nftables).
+- Watchdog v2: estado antiflapping, log JSONL, aviso por webhook, modo dry-run.
 
 ### Licencia
 

@@ -1,0 +1,11 @@
+FROM python:3.12-slim
+# Base con dependencias comunes de bots de Telegram preinstaladas:
+# reduce el build por cliente de minutos a segundos.
+RUN pip install --no-cache-dir \
+    pyTelegramBotAPI \
+    python-telegram-bot \
+    aiogram \
+    requests \
+    httpx
+RUN useradd -u 1000 -m botuser
+USER botuser
