@@ -77,3 +77,20 @@ so clients can tell "stopped" from "crashed". Implemented in the front-desk code
 - Log shipping a almacén externo con rotación.
 - Panel web (además de Telegram) para clientes con plan Pro.
 - Pasarela de pagos automática.
+
+## Mejora 5 — Fortalecimiento 2026-12-14 (allowlist, disco, respaldo, monitoreo, notas, CI)
+
+**Problema:** el enlace a `docs/planes.md` estaba roto; no habia allowlist de
+clientes, ni cuota de disco, ni respaldo/monitoreo como scripts, ni pruebas;
+el ZIP de subida se extraia sin proteccion anti-traversal y el panel ejecutaba
+acciones por GET sin CSRF y sin escapar HTML.
+**Cambio:** planes con cuotas CPU/RAM/disco/procesos; allowlist por chat_id en
+el mostrador; extraccion ZIP segura (traversal, symlinks, limites de tamano);
+runner con cap-drop, no-new-privileges y rotacion de logs; panel con acciones
+POST + CSRF, escape HTML y comparacion en tiempo constante;
+`operacion/respaldo-diario.sh` (SQLite consistente, SHA-256, rotacion 14 dias);
+`operacion/monitoreo.py` de solo lectura; notas enlazadas con auditoria e
+indice generado; ejemplos compose y clientes Python/Node; pruebas unitarias
+y CI en GitHub Actions sin Docker ni Telegram.
+**Verificacion:** `python3 -m unittest discover -s tests` y
+`python3 notas/notas.py audit notas/ejemplos` (0 rotos).
