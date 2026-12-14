@@ -2,6 +2,11 @@ __pycache__/
 *.pyc
 *.db
 .env
+.env.*
 secretos/
 clientes/
 logs/
+backups/
+*.tgz
+*.zip
+notas/privadas/
