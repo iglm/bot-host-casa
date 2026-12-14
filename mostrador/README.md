@@ -8,7 +8,7 @@ directorio.
 
 ## Código completo / Full code: `mostrador/mostrador.py`
 
-```python
+````python
 #!/usr/bin/env python3
 """BotHost mostrador - bot de Telegram que gestiona el hosting de bots.
 Autor: Lucas Mateo Tabares Franco (guia bot-host-casa). MIT.
@@ -259,7 +259,7 @@ def cmd_ping(m):
 if __name__ == "__main__":
     log.info("mostrador iniciando...")
     bot.infinity_polling(skip_pending=True)
-```
+````
 
 ## Cómo correr el mostrador
 
@@ -276,7 +276,7 @@ export BH_FERNET_KEY="clave-generada"
 export BH_OWNER_ID="tu-chat-id"
 cd /srv/bot-host/guide/mostrador
 python3 mostrador.py
-```
+````
 
 ## Criterios de aceptación (probados por vos antes de abrir a nadie)
 
