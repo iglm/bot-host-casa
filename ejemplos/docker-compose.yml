@@ -1,0 +1,64 @@
+# Ejemplo de despliegue aislado — agentes gestionados para clientes.
+# MIT. Autor: Lucas Mateo Tabares Franco.
+# Los secretos van en un archivo .env FUERA del repo (nunca versionado).
+# Validar sin levantar nada:  docker compose -f ejemplos/docker-compose.yml config
+services:
+  docker-socket-proxy:
+    image: teqn/docker-socket-proxy:latest
+    restart: unless-stopped
+    environment:
+      CONTAINERS: "1"
+      IMAGES: "1"
+      NETWORKS: "1"
+      VOLUMES: "0"
+      POST: "1"
+      ALLOW_START: "1"
+      ALLOW_STOP: "1"
+      ALLOW_RESTARTS: "1"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - "127.0.0.1:2375:2375"
+    networks: [bothost-egress]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    cpus: 0.25
+    pids_limit: 50
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+  # Plantilla de contenedor de cliente (el runner crea uno por bot con estos
+  # mismos limites segun plan; aqui va como referencia ejecutable de prueba).
+  cliente-ejemplo:
+    image: python:3.12-slim
+    profiles: ["ejemplo"]
+    user: "1000:1000"
+    working_dir: /app
+    command: ["python", "/app/main.py"]
+    environment:
+      TELEGRAM_BOT_TOKEN: "${TELEGRAM_BOT_TOKEN:?define el token en .env fuera del repo}"
+    volumes:
+      - ./cliente-python:/app:rw
+    networks: [bothost-egress]
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 50
+    restart: "no"
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  bothost-egress:
+    name: bothost-egress
+  bothost-clients:
+    name: bothost-clients
+    internal: true
