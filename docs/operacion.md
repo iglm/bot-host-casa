@@ -3,9 +3,9 @@
 
 ## Watchdog de convivencia / Host watchdog
 
-Si tu VPS también corre otras cosas (como en mi caso: GemBridge, n8n, etc.), protege
+Si tu VPS también corre otras cosas (tu sitio web, tu panel, tu stack personal), protege
 lo tuyo con este chequeo periódico (cron cada minuto o systemd timer):
-If your VPS also runs other things (like mine: GemBridge, n8n, etc.), protect them
+If your VPS also runs other things (your website, your panel, your personal stack), protect them
 with this periodic check (cron every minute or a systemd timer):
 
 ```bash
