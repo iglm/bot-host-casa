@@ -77,6 +77,52 @@ MIT — उपयोग करें, बदलें, इसके साथ �
 
 ग्राहकों के लिए प्रबंधित एजेंटों में उपयोग की मार्गदर्शिका और संदर्भ कोड। इस रिपॉज़िटरी में क्रेडेंशियल नहीं, निजी डेटा नहीं और असली ग्राहक नहीं: उदाहरण काल्पनिक हैं और रहस्य बाहर, सर्वर पर रहते हैं। लेखक: Lucas Mateo Tabares Franco।
 
+
+---
+
+<!-- m374-mapa-visual -->
+## 🗺️ रिपॉज़िटरी का दृश्य मानचित्र
+
+[![Last commit](https://img.shields.io/github/last-commit/iglm/bot-host-casa?style=flat-square)](https://github.com/iglm/bot-host-casa/commits) [![Repo size](https://img.shields.io/github/repo-size/iglm/bot-host-casa?style=flat-square)](https://github.com/iglm/bot-host-casa) [![Top language](https://img.shields.io/github/languages/top/iglm/bot-host-casa?style=flat-square)](https://github.com/iglm/bot-host-casa) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE) [![CI](https://github.com/iglm/bot-host-casa/actions/workflows/ci.yml/badge.svg)](https://github.com/iglm/bot-host-casa/actions/workflows/ci.yml)
+
+यह मानचित्र केवल वही सारांशित करता है जो रिपॉज़िटरी में आज सचमुच है: ट्री में 70 फ़ाइलें, मुख्य भाषा Python और लाइसेंस MIT। ऊपर के बैज GitHub के गतिशील बैज हैं (अंतिम कमिट, आकार और भाषा), हाथ से लिखे आंकड़े नहीं; रिपॉज़िटरी बदले तो बैज अपने आप बदलता है।
+
+### एक नज़र में आर्किटेक्चर और प्रवाह
+
+```mermaid
+flowchart LR
+  U["उपयोगकर्ता"]
+  B["Telegram बॉट"]
+  D["अलग Docker कंटेनर"]
+  P["पैनल और संचालन"]
+  V["सत्यापन और प्रमाण"]
+  U --> B
+  B --> D
+  D --> P
+  P --> V
+```
+
+| आप क्या चाहते हैं | कहाँ है | कैसे उपयोग करें / प्रवेश करें |
+|---|---|---|
+| अलग Docker कंटेनर | [`docker/`](docker/) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| दस्तावेज़ (docs/) | [`docs/`](docs/) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| उदाहरण | [`ejemplos/`](ejemplos/) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| पैनल और संचालन | [`mostrador/`](mostrador/) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| दस्तावेज़ (docs/) | [`notas/`](notas/) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| पैनल और संचालन | [`operacion/`](operacion/) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| पैनल और संचालन | [`panel/`](panel/) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| Telegram बॉट | [`runner/`](runner/) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| सत्यापन और प्रमाण | [`tests/`](tests/) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+
+### वास्तविक रूप, प्लेटफ़ॉर्म और संस्करण
+
+| रूप / प्लेटफ़ॉर्म | कहाँ है | ईमानदार टिप्पणी |
+|---|---|---|
+| Docker aislado | [docker/](docker/) | इस README के ऊपर के खंडों में चरण-दर-चरण विवरण है। |
+| Ejemplos | [ejemplos/](ejemplos/) | इस README के ऊपर के खंडों में चरण-दर-चरण विवरण है। |
+
+लेखक: **Lucas Mateo Tabares Franco** · लाइसेंस MIT · रिपॉज़िटरी: [`iglm/bot-host-casa`](https://github.com/iglm/bot-host-casa)
+
 <!-- donaciones-lucas-mateo -->
 ## इस परियोजना का समर्थन करें
 

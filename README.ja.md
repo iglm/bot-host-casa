@@ -77,6 +77,52 @@ MIT — 使って、変えて、それでサービスを動かしてください
 
 顧客のための管理エージェントに使われるガイドと参考コード。このリポジトリには認証情報もプライベートデータも実顧客もありません：例は架空で、秘密は外、サーバーにあります。著者：Lucas Mateo Tabares Franco。
 
+
+---
+
+<!-- m374-mapa-visual -->
+## 🗺️ リポジトリのビジュアルマップ
+
+[![Last commit](https://img.shields.io/github/last-commit/iglm/bot-host-casa?style=flat-square)](https://github.com/iglm/bot-host-casa/commits) [![Repo size](https://img.shields.io/github/repo-size/iglm/bot-host-casa?style=flat-square)](https://github.com/iglm/bot-host-casa) [![Top language](https://img.shields.io/github/languages/top/iglm/bot-host-casa?style=flat-square)](https://github.com/iglm/bot-host-casa) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE) [![CI](https://github.com/iglm/bot-host-casa/actions/workflows/ci.yml/badge.svg)](https://github.com/iglm/bot-host-casa/actions/workflows/ci.yml)
+
+このマップは、リポジトリが今日実際に含むものだけをまとめます：ツリー内の 70 ファイル、主言語 Python、ライセンス MIT。上のバッジはGitHubの動的バッジ（最終コミット、サイズ、言語）で、手書きの数字ではありません。リポジトリが変わればバッジも自動で変わります。
+
+### アーキテクチャと流れの概要
+
+```mermaid
+flowchart LR
+  U["ユーザー"]
+  B["Telegramボット"]
+  D["分離されたDockerコンテナ"]
+  P["パネルと運用"]
+  V["検証と証拠"]
+  U --> B
+  B --> D
+  D --> P
+  P --> V
+```
+
+| 探しているもの | どこにあるか | 使い方／入り方 |
+|---|---|---|
+| 分離されたDockerコンテナ | [`docker/`](docker/) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| ドキュメント（docs/） | [`docs/`](docs/) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| 例 | [`ejemplos/`](ejemplos/) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| パネルと運用 | [`mostrador/`](mostrador/) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| ドキュメント（docs/） | [`notas/`](notas/) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| パネルと運用 | [`operacion/`](operacion/) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| パネルと運用 | [`panel/`](panel/) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| Telegramボット | [`runner/`](runner/) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| 検証と証拠 | [`tests/`](tests/) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+
+### 実際の形態・プラットフォーム・バージョン
+
+| 形態／プラットフォーム | どこにあるか | 正直な注記 |
+|---|---|---|
+| Docker aislado | [docker/](docker/) | このREADMEの上のセクションに手順の詳細があります。 |
+| Ejemplos | [ejemplos/](ejemplos/) | このREADMEの上のセクションに手順の詳細があります。 |
+
+著者：**Lucas Mateo Tabares Franco** · ライセンス MIT · リポジトリ：[`iglm/bot-host-casa`](https://github.com/iglm/bot-host-casa)
+
 <!-- donaciones-lucas-mateo -->
 ## このプロジェクトを支援する
 

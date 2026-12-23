@@ -77,6 +77,52 @@ MIT — используйте её, изменяйте её, запускайт
 
 Руководство и референсный код в использовании для управляемых агентов для клиентов. Без учётных данных, без частных данных и без настоящих клиентов в этом репозитории: примеры вымышленные, а секреты живут снаружи, на сервере. Автор: Lucas Mateo Tabares Franco.
 
+
+---
+
+<!-- m374-mapa-visual -->
+## 🗺️ Визуальная карта репозитория
+
+[![Last commit](https://img.shields.io/github/last-commit/iglm/bot-host-casa?style=flat-square)](https://github.com/iglm/bot-host-casa/commits) [![Repo size](https://img.shields.io/github/repo-size/iglm/bot-host-casa?style=flat-square)](https://github.com/iglm/bot-host-casa) [![Top language](https://img.shields.io/github/languages/top/iglm/bot-host-casa?style=flat-square)](https://github.com/iglm/bot-host-casa) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE) [![CI](https://github.com/iglm/bot-host-casa/actions/workflows/ci.yml/badge.svg)](https://github.com/iglm/bot-host-casa/actions/workflows/ci.yml)
+
+Эта карта суммирует только то, что репозиторий действительно содержит сегодня: 70 файлов в дереве, основной язык Python и лицензию MIT. Значки выше — динамические значки GitHub (последний коммит, размер и язык), а не цифры, написанные вручную; если репозиторий изменится, значок изменится сам.
+
+### Архитектура и поток одним взглядом
+
+```mermaid
+flowchart LR
+  U["Пользователь"]
+  B["Бот Telegram"]
+  D["Изолированный контейнер Docker"]
+  P["Панель и эксплуатация"]
+  V["Проверка и доказательства"]
+  U --> B
+  B --> D
+  D --> P
+  P --> V
+```
+
+| Что вы ищете | Где это | Как пользоваться / войти |
+|---|---|---|
+| Изолированный контейнер Docker | [`docker/`](docker/) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| Документация (docs/) | [`docs/`](docs/) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| Примеры | [`ejemplos/`](ejemplos/) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| Панель и эксплуатация | [`mostrador/`](mostrador/) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| Документация (docs/) | [`notas/`](notas/) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| Панель и эксплуатация | [`operacion/`](operacion/) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| Панель и эксплуатация | [`panel/`](panel/) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| Бот Telegram | [`runner/`](runner/) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| Проверка и доказательства | [`tests/`](tests/) | Откройте связанную папку или файл и следуйте его README или руководству. |
+
+### Реальные формы, платформы и версии
+
+| Форма / платформа | Где это | Честная заметка |
+|---|---|---|
+| Docker aislado | [docker/](docker/) | Пошаговые подробности — в разделах выше этого README. |
+| Ejemplos | [ejemplos/](ejemplos/) | Пошаговые подробности — в разделах выше этого README. |
+
+Автор: **Lucas Mateo Tabares Franco** · Лицензия MIT · Репозиторий: [`iglm/bot-host-casa`](https://github.com/iglm/bot-host-casa)
+
 <!-- donaciones-lucas-mateo -->
 ## Поддержать этот проект
 

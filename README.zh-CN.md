@@ -77,6 +77,52 @@ MIT — 使用它、修改它、用它运行你的服务。署名受欢迎，但
 
 为客户托管智能体的参考指南和代码。本仓库中没有凭据、没有私有数据、没有真实客户：示例是虚构的，秘密存放在仓库之外、服务器上。作者：Lucas Mateo Tabares Franco。
 
+
+---
+
+<!-- m374-mapa-visual -->
+## 🗺️ 仓库可视化地图
+
+[![Last commit](https://img.shields.io/github/last-commit/iglm/bot-host-casa?style=flat-square)](https://github.com/iglm/bot-host-casa/commits) [![Repo size](https://img.shields.io/github/repo-size/iglm/bot-host-casa?style=flat-square)](https://github.com/iglm/bot-host-casa) [![Top language](https://img.shields.io/github/languages/top/iglm/bot-host-casa?style=flat-square)](https://github.com/iglm/bot-host-casa) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE) [![CI](https://github.com/iglm/bot-host-casa/actions/workflows/ci.yml/badge.svg)](https://github.com/iglm/bot-host-casa/actions/workflows/ci.yml)
+
+这张地图只总结仓库今天真实包含的内容：树中 70 个文件、主要语言 Python、许可证 MIT。上方徽章是 GitHub 动态徽章（最后提交、大小和语言），不是手写数字；仓库变化时徽章会自动变化。
+
+### 架构与流程一览
+
+```mermaid
+flowchart LR
+  U["用户"]
+  B["Telegram 机器人"]
+  D["隔离的 Docker 容器"]
+  P["面板与运维"]
+  V["验证与证据"]
+  U --> B
+  B --> D
+  D --> P
+  P --> V
+```
+
+| 你想找什么 | 在哪里 | 如何使用／进入 |
+|---|---|---|
+| 隔离的 Docker 容器 | [`docker/`](docker/) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| 文档（docs/） | [`docs/`](docs/) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| 示例 | [`ejemplos/`](ejemplos/) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| 面板与运维 | [`mostrador/`](mostrador/) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| 文档（docs/） | [`notas/`](notas/) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| 面板与运维 | [`operacion/`](operacion/) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| 面板与运维 | [`panel/`](panel/) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| Telegram 机器人 | [`runner/`](runner/) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| 验证与证据 | [`tests/`](tests/) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+
+### 真实的形态、平台与版本
+
+| 形态／平台 | 在哪里 | 诚实说明 |
+|---|---|---|
+| Docker aislado | [docker/](docker/) | 本 README 上方章节有逐步详情。 |
+| Ejemplos | [ejemplos/](ejemplos/) | 本 README 上方章节有逐步详情。 |
+
+作者：**Lucas Mateo Tabares Franco** · 许可证 MIT · 仓库：[`iglm/bot-host-casa`](https://github.com/iglm/bot-host-casa)
+
 <!-- donaciones-lucas-mateo -->
 ## 支持本项目
 

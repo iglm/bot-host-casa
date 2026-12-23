@@ -77,6 +77,52 @@ MIT — utilisez-la, modifiez-la, faites tourner votre service avec elle. Attrib
 
 Guide et code de référence en usage pour agents gérés pour clients. Sans identifiants, sans données privées et sans clients réels dans ce dépôt : les exemples sont fictifs et les secrets vivent dehors, sur le serveur. Auteur : Lucas Mateo Tabares Franco.
 
+
+---
+
+<!-- m374-mapa-visual -->
+## 🗺️ Carte visuelle du dépôt
+
+[![Last commit](https://img.shields.io/github/last-commit/iglm/bot-host-casa?style=flat-square)](https://github.com/iglm/bot-host-casa/commits) [![Repo size](https://img.shields.io/github/repo-size/iglm/bot-host-casa?style=flat-square)](https://github.com/iglm/bot-host-casa) [![Top language](https://img.shields.io/github/languages/top/iglm/bot-host-casa?style=flat-square)](https://github.com/iglm/bot-host-casa) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE) [![CI](https://github.com/iglm/bot-host-casa/actions/workflows/ci.yml/badge.svg)](https://github.com/iglm/bot-host-casa/actions/workflows/ci.yml)
+
+Cette carte résume seulement ce que le dépôt contient vraiment aujourd'hui : 70 fichiers dans l'arbre, langage principal Python et licence MIT. Les badges ci-dessus sont dynamiques (dernier commit, taille et langage), pas des chiffres écrits à la main ; si le dépôt change, le badge change tout seul.
+
+### Architecture et flux, en un coup d'œil
+
+```mermaid
+flowchart LR
+  U["Utilisateur"]
+  B["Bot Telegram"]
+  D["Conteneur Docker isolé"]
+  P["Panneau et exploitation"]
+  V["Vérification et preuves"]
+  U --> B
+  B --> D
+  D --> P
+  P --> V
+```
+
+| Ce que vous cherchez | Où c'est | Comment l'utiliser / y entrer |
+|---|---|---|
+| Conteneur Docker isolé | [`docker/`](docker/) | Ouvrez le dossier ou fichier lié et suivez son README ou guide. |
+| Documentation (docs/) | [`docs/`](docs/) | Ouvrez le dossier ou fichier lié et suivez son README ou guide. |
+| Exemples | [`ejemplos/`](ejemplos/) | Ouvrez le dossier ou fichier lié et suivez son README ou guide. |
+| Panneau et exploitation | [`mostrador/`](mostrador/) | Ouvrez le dossier ou fichier lié et suivez son README ou guide. |
+| Documentation (docs/) | [`notas/`](notas/) | Ouvrez le dossier ou fichier lié et suivez son README ou guide. |
+| Panneau et exploitation | [`operacion/`](operacion/) | Ouvrez le dossier ou fichier lié et suivez son README ou guide. |
+| Panneau et exploitation | [`panel/`](panel/) | Ouvrez le dossier ou fichier lié et suivez son README ou guide. |
+| Bot Telegram | [`runner/`](runner/) | Ouvrez le dossier ou fichier lié et suivez son README ou guide. |
+| Vérification et preuves | [`tests/`](tests/) | Ouvrez le dossier ou fichier lié et suivez son README ou guide. |
+
+### Formes, plateformes et versions réelles
+
+| Forme / plateforme | Où c'est | Note honnête |
+|---|---|---|
+| Docker aislado | [docker/](docker/) | Détail pas à pas dans les sections ci-dessus de ce README. |
+| Ejemplos | [ejemplos/](ejemplos/) | Détail pas à pas dans les sections ci-dessus de ce README. |
+
+Auteur : **Lucas Mateo Tabares Franco** · Licence MIT · Dépôt : [`iglm/bot-host-casa`](https://github.com/iglm/bot-host-casa)
+
 <!-- donaciones-lucas-mateo -->
 ## Soutenir ce projet
 
